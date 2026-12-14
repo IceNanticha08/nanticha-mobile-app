@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Lost & Found System - ศูนย์กลางแจ้งของหายและพบของ</title>
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- Floating Banner for Reviewers on Desktop -->
+  <div class="dev-banner">
+    <span class="pill">Mobile Web Preview</span>
+    <span>สลับหน้าจอผ่านแถบเมนูด้านล่างหรือปุ่ม Action</span>
+  </div>
+
+  <!-- Mobile App Frame Container -->
+  <div class="app-container" id="appContainer">
+    
+    <!-- Mobile Status Bar (Visible in desktop preview) -->
+    <div class="mobile-status-bar">
+      <span id="statusBarTime">13:25</span>
+      <div class="status-bar-icons">
+        <span>📶 5G</span>
+        <span>🔋 100%</span>
+      </div>
+    </div>
+
+    <!-- Global App Header (Top Navigation) -->
+    <header class="app-header" id="appHeader">
+      <div class="header-left">
+        <button type="button" class="btn-header-back" id="btnHeaderBack" style="display: none;" title="ย้อนกลับ">
+          ←
+        </button>
+        <div class="header-logo" id="headerLogo">
+          <div class="header-logo-icon">🌿</div>
+          <span>Lost &amp; Found</span>
+        </div>
+        <span class="header-title" id="headerTitle" style="display: none;"></span>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-icon-header" id="btnHeaderNotif" title="การแจ้งเตือน">
+          🔔
+          <span class="badge-dot" id="headerNotifDot"></span>
+        </button>
+        <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80" 
+             alt="User Avatar" class="avatar-mini" id="btnHeaderProfile" title="บัญชีผู้ใช้">
+      </div>
+    </header>
+
+    <!-- Main Content Area with SPA Views -->
+    <main class="app-content">
+
+      <!-- ====================================================================
+           Screen 01: หน้าแรก (Home View)
+           ==================================================================== -->
+      <section class="screen-view active" id="screen-home">
+        <!-- Hero Banner with Fast Search (Minimal + Nature) -->
+        <div class="hero-banner">
+          <div class="hero-nature-tag">🌿 สังคมแห่งการแบ่งปัน &amp; ส่งมอบคืน</div>
+          <h1 class="hero-title">ค้นหาหรือส่งคืนสิ่งของ</h1>
+          <p class="hero-subtitle">ศูนย์รวมข้อมูลแจ้งของหายและพบของที่ปลอดภัย อบอุ่น และเป็นมิตร</p>
+          <div class="search-input-wrapper" id="homeSearchTrigger">
+            <span class="search-icon">🔍</span>
+            <input type="text" class="search-input" placeholder="ค้นหาสิ่งของ เช่น กระเป๋า, หูฟัง, คีย์การ์ด..." readonly>
+          </div>
+        </div>
+
+        <!-- Dual Action Buttons: แจ้งของหาย / พบของ -->
+        <div class="action-grid-dual">
+          <button type="button" class="btn-dual-lost" id="btnHomeLost">
+            <span>📢</span> + แจ้งของหาย
+          </button>
+          <button type="button" class="btn-dual-found" id="btnHomeFound">
+            <span>🌱</span> + แจ้งพบของ
+          </button>
+        </div>
+
+        <!-- Section: รายการที่อาจตรงกัน (Smart Matching Suggestion - FR-02) -->
+        <div class="section-header">
+          <h2 class="section-title">🎯 รายการที่อาจตรงกัน (Smart Match)</h2>
+          <span class="section-link" id="linkViewAllMatches">ดูทั้งหมด &gt;</span>
+        </div>
+        <div id="homeMatchContainer">
+          <!-- Dynamically populated by app.js -->
+        </div>
+
+        <!-- Section: รายการล่าสุด (Recent Items) -->
+        <div class="section-header" style="margin-top: 14px;">
+          <h2 class="section-title">🕒 รายการล่าสุด</h2>
+          <span class="section-link" id="linkViewAllSearch">ดูเพิ่มเติม &gt;</span>
+        </div>
+
+        <!-- Quick Filter Chips -->
+        <div class="filter-chip-row" id="homeFilterChips">
+          <button type="button" class="filter-chip active" data-filter="all">ทั้งหมด</button>
+          <button type="button" class="filter-chip" data-filter="lost">🔴 ของหาย</button>
+          <button type="button" class="filter-chip" data-filter="found">🟢 พบของ</button>
+          <button type="button" class="filter-chip" data-filter="returned">🟣 ส่งคืนแล้ว</button>
+        </div>
+
+        <!-- Recent Items List -->
+        <div id="homeRecentList">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 02: ค้นหาและกรอง (Search & Filter View - FR-03)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-search">
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="form-group">
+            <label class="form-label">คำค้นหา</label>
+            <div class="search-input-wrapper">
+              <span class="search-icon">🔍</span>
+              <input type="text" class="form-control" id="searchKeyword" style="padding-left: 38px;" placeholder="ชื่อสิ่งของ, ยี่ห้อ, สี...">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filterCategory">หมวดหมู่</label>
+            <select class="form-control" id="filterCategory">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="filterLocation">สถานที่</label>
+            <select class="form-control" id="filterLocation">
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="filterDate">วันที่</label>
+              <input type="date" class="form-control" id="filterDate">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="filterStatus">สถานะ</label>
+              <select class="form-control" id="filterStatus">
+                <option value="ทั้งหมด">ทั้งหมด</option>
+                <option value="กำลังตามหา">กำลังตามหา</option>
+                <option value="พบแล้ว">พบแล้ว</option>
+                <option value="ส่งคืนแล้ว">ส่งคืนแล้ว</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; margin-top: 6px;">
+            <button type="button" class="btn btn-secondary btn-block" id="btnClearFilter">ล้างตัวกรอง</button>
+            <button type="button" class="btn btn-primary btn-block" id="btnApplyFilter">ค้นหา</button>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title" id="searchResultCount">ผลการค้นหา (0 รายการ)</h2>
+        </div>
+        <div id="searchResultList">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 03-05: สร้างประกาศ 3 ขั้นตอน (Wizard Flow - FR-01, NFR-02)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-create">
+        <!-- Wizard Progress Bar -->
+        <div class="wizard-header">
+          <div class="wizard-steps">
+            <div class="wizard-line"></div>
+            <div class="wizard-line-progress" id="wizardProgressLine" style="width: 0%;"></div>
+            <div class="wizard-node active" id="wizardNode1">1</div>
+            <div class="wizard-node" id="wizardNode2">2</div>
+            <div class="wizard-node" id="wizardNode3">3</div>
+          </div>
+          <div class="wizard-step-labels">
+            <span>ข้อมูลพื้นฐาน</span>
+            <span>รายละเอียด & ภาพ</span>
+            <span>ตรวจสอบ</span>
+          </div>
+        </div>
+
+        <!-- Simulation Disclaimer Banner -->
+        <div class="simulation-disclaimer">
+          <span>ℹ️</span>
+          <span><strong>Frontend Prototype:</strong> แบบฟอร์มจำลองการทำงาน ยังไม่บันทึกสู่ Database จริง</span>
+        </div>
+
+        <!-- Wizard Form: ส่งข้อมูลไปยัง PHP Form Handler (process_post.php) -->
+        <form id="createPostForm" action="process_post.php" method="POST" enctype="multipart/form-data">
+          <!-- Wizard Step 1: ประเภทและข้อมูลเบื้องต้น (Screen 03) -->
+          <div id="wizardStep1Content">
+            <input type="hidden" name="type" id="createTypeInput" value="">
+            <div class="form-group">
+            <label class="form-label">คุณต้องการแจ้งเรื่องอะไร? <span class="required-star">*</span></label>
+            <div class="type-selector-grid">
+              <div class="type-select-card" id="selectTypeLost">
+                <div class="type-select-icon">📢</div>
+                <div class="type-select-title">แจ้งของหาย</div>
+                <div class="form-hint">ฉันทำสิ่งของหล่นหาย</div>
+              </div>
+              <div class="type-select-card" id="selectTypeFound">
+                <div class="type-select-icon">🎁</div>
+                <div class="type-select-title">แจ้งพบของ</div>
+                <div class="form-hint">ฉันเก็บสิ่งของได้</div>
+              </div>
+            </div>
+            <div id="postTypeErrorFeedback" class="form-feedback text-danger">กรุณาเลือกประเภทประกาศ</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="createTitle">ชื่อสิ่งของ <span class="required-star">*</span></label>
+            <input type="text" class="form-control" id="createTitle" name="title" placeholder="เช่น กระเป๋าสตางค์ Guy Laroche สีดำ">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="createCategory">หมวดหมู่ <span class="required-star">*</span></label>
+            <select class="form-control" id="createCategory" name="category">
+              <option value="">-- กรุณาเลือกหมวดหมู่ --</option>
+              <!-- Dynamically populated -->
+            </select>
+          </div>
+
+          <div style="margin-top: 24px;">
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btnWizardNext1">
+              ถัดไป (2/3) &gt;
+            </button>
+          </div>
+        </div>
+
+        <!-- Wizard Step 2: รายละเอียดและรูปภาพ (Screen 04) -->
+        <div id="wizardStep2Content" style="display: none;">
+          <div class="form-group">
+            <label class="form-label">รูปภาพสิ่งของ (ถ้ามี)</label>
+            <div class="image-upload-box" id="imageUploadDropzone">
+              <div id="imageUploadPrompt">
+                <span style="font-size: 28px;">📷</span>
+                <p style="font-size: 13px; font-weight: 500; margin-top: 4px;">แตะเพื่อเพิ่มรูปภาพ</p>
+                <p class="form-hint">รองรับไฟล์ JPG, PNG ขนาดไม่เกิน 5MB</p>
+              </div>
+              <img id="imagePreview" class="image-preview-img" alt="Preview">
+              <input type="file" id="createImageInput" name="image" accept="image/*" style="display: none;">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="createColor">สี / ลักษณะเด่น</label>
+            <input type="text" class="form-control" id="createColor" name="color" placeholder="เช่น สีดำ, เคสลายหมี, มีรอยขูดด้านหลัง">
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="createLocation">สถานที่ที่หาย/พบ <span class="required-star">*</span></label>
+            <select class="form-control" id="createLocation" name="location" style="margin-bottom: 8px;">
+              <option value="">-- เลือกสถานที่หลัก --</option>
+            </select>
+            <input type="text" class="form-control" id="createSpecificLocation" name="specific_location" placeholder="ระบุตำแหน่งเจาะจง เช่น โต๊ะแถวกลาง, ห้อง 204">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div class="form-group">
+              <label class="form-label" for="createDate">วันที่ <span class="required-star">*</span></label>
+              <input type="date" class="form-control" id="createDate" name="date">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="createTime">เวลาโดยประมาณ</label>
+              <input type="time" class="form-control" id="createTime" name="time">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="createDescription">รายละเอียดเพิ่มเติม <span class="required-star">*</span></label>
+            <textarea class="form-control" id="createDescription" name="description" rows="3" placeholder="ระบุข้อมูลที่จำเป็น เช่น สภาพของ จุดสังเกต"></textarea>
+            <p class="form-hint">⚠️ คำแนะนำความปลอดภัย: ห้ามเปิดเผยข้อมูลลับหรือรหัสผ่านในประกาศสาธารณะ</p>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 20px;">
+            <button type="button" class="btn btn-secondary" id="btnWizardBack2">&lt; ย้อนกลับ</button>
+            <button type="button" class="btn btn-primary btn-lg" id="btnWizardNext2">ตรวจสอบข้อมูล (3/3) &gt;</button>
+          </div>
+        </div>
+
+        <!-- Wizard Step 3: ตรวจสอบและยืนยัน (Screen 05) -->
+        <div id="wizardStep3Content" style="display: none;">
+          <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 12px;">โปรดตรวจสอบข้อมูลก่อนเผยแพร่</h3>
+
+          <div class="review-summary-card">
+            <div id="reviewImageContainer" style="text-align: center; margin-bottom: 12px; display: none;">
+              <img id="reviewImage" style="max-height: 140px; border-radius: var(--radius-md); object-fit: cover;" alt="Review">
+            </div>
+            <div class="review-row">
+              <span class="review-label">ประเภทประกาศ:</span>
+              <span class="review-val" id="reviewType">-</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">ชื่อสิ่งของ:</span>
+              <span class="review-val" id="reviewTitle">-</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">หมวดหมู่:</span>
+              <span class="review-val" id="reviewCategory">-</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">สี/ลักษณะ:</span>
+              <span class="review-val" id="reviewColor">-</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">สถานที่:</span>
+              <span class="review-val" id="reviewLocation">-</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">วันเวลา:</span>
+              <span class="review-val" id="reviewDateTime">-</span>
+            </div>
+            <div class="review-row">
+              <span class="review-label">รายละเอียด:</span>
+              <span class="review-val" id="reviewDescription">-</span>
+            </div>
+          </div>
+
+          <div class="alert-box alert-warning">
+            <span>⚠️</span>
+            <div><strong>ข้อกำหนดสำคัญ:</strong> ข้อมูลนี้จะถูกแสดงเพื่อจับคู่ในระบบ (ยังไม่บันทึกลง Database จริงตามข้อกำหนดแบบ Frontend เท่านั้น)</div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 10px; margin-top: 14px;">
+            <button type="button" class="btn btn-secondary" id="btnWizardEdit3">✏️ แก้ไขข้อมูล</button>
+            <button type="submit" class="btn btn-success btn-lg" id="btnWizardSubmit">🚀 ยืนยันประกาศ (จำลอง)</button>
+          </div>
+        </div>
+        </form>
+      </section>
+
+      <!-- ====================================================================
+           Screen 06: รายละเอียดประกาศ (Item Detail View)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-detail">
+        <div id="detailViewContent">
+          <!-- Dynamically populated by app.js -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 07: รายการที่อาจตรงกัน (Smart Matching View - FR-02)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-matching">
+        <div class="alert-box alert-info">
+          <span>🎯</span>
+          <div>
+            <strong>ระบบ Smart Matching:</strong>
+            วิเคราะห์เปรียบเทียบจาก หมวดหมู่, สี, สถานที่ และเวลาเพื่อจับคู่สิ่งของโดยอัตโนมัติ
+          </div>
+        </div>
+
+        <div id="smartMatchListContainer">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 08: ห้องแชทภายใน (In-app Chat View - FR-04)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-chat">
+        <div class="chat-container">
+          <!-- Context Item Banner -->
+          <div class="chat-context-bar" id="chatContextBar">
+            <img src="" alt="" class="chat-context-thumb" id="chatContextThumb">
+            <div class="chat-context-info">
+              <div class="chat-context-title" id="chatContextTitle">สิ่งของที่กำลังสนทนา</div>
+              <div class="chat-context-status" id="chatContextStatus">สถานะ</div>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="btnChatViewItem">ดูประกาศ</button>
+          </div>
+
+          <!-- Shortcut to Ownership Verification -->
+          <div class="chat-verify-shortcut">
+            <span style="font-size: 12px; font-weight: 500;">🔒 ต้องการส่งมอบคืนอย่างมั่นใจ?</span>
+            <button type="button" class="btn btn-sm btn-primary" id="btnChatGoVerify" style="margin-left: 6px;">
+              ยืนยันความเป็นเจ้าของ
+            </button>
+          </div>
+
+          <!-- Messages Scroll Area -->
+          <div class="chat-messages" id="chatMessagesList">
+            <!-- Dynamically populated -->
+          </div>
+
+          <!-- Chat Input -->
+          <div class="chat-input-bar">
+            <input type="text" class="chat-input" id="chatInputText" placeholder="พิมพ์ข้อความ... (ซ่อนเบอร์โทรอัตโนมัติ)">
+            <button type="button" class="btn-send" id="btnChatSend" title="ส่ง">➤</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 09: ยืนยันความเป็นเจ้าของ (Ownership Verification - FR-05)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-verify">
+        <div class="alert-box alert-warning">
+          <span>🛡️</span>
+          <div>
+            <strong>เพื่อป้องกันการแอบอ้างสิทธิ์:</strong>
+            โปรดระบุข้อมูลที่มีเพียงเจ้าของตัวจริงเท่านั้นที่ทราบ ข้อมูลนี้จะไม่ถูกเผยแพร่ต่อสาธารณะ
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="form-group">
+            <label class="form-label" for="verifySecretDetail">
+              รายละเอียดเฉพาะของสิ่งของ <span class="required-star">*</span>
+            </label>
+            <textarea class="form-control" id="verifySecretDetail" rows="4" 
+                      placeholder="เช่น ชื่อ-นามสกุลบนบัตร, ยอดเงินคงเหลือ, รหัสล็อกหน้าจอ, สติ๊กเกอร์ด้านใน"></textarea>
+            <p class="form-hint">ระบุจุดสังเกตเฉพาะที่ผู้พบไม่ได้ระบุไว้ในประกาศ</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">แนบหลักฐานยืนยัน (ถ้ามี)</label>
+            <div class="image-upload-box" id="verifyDropzone">
+              <span style="font-size: 24px;">📄</span>
+              <p style="font-size: 12px; margin-top: 4px;">แตะเพื่อแนบรูปใบเสร็จ, ใบแจ้งความ หรือหลักฐานความเป็นเจ้าของ</p>
+              <input type="file" id="verifyFileInput" style="display: none;">
+              <p id="verifyFileName" style="font-size: 11px; color: var(--primary); margin-top: 6px; font-weight: 600;"></p>
+            </div>
+          </div>
+
+          <div class="review-row" style="margin-top: 10px;">
+            <span class="review-label">สถานะการตรวจสอบ:</span>
+            <span class="review-val" id="verifyStatusBadge">
+              <span class="badge badge-neutral">ยังไม่ได้ส่ง</span>
+            </span>
+          </div>
+
+          <div class="simulation-disclaimer" style="margin-top: 14px;">
+            <span>ℹ️</span>
+            <span><strong>Frontend Demo:</strong> การกดส่งจะจำลองสถานะ "รอตรวจสอบ" เท่านั้น (ยังไม่มี Backend ตรวจสอบจริง)</span>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="btnSubmitVerification" style="margin-top: 12px;">
+            ส่งเพื่อตรวจสอบ (จำลอง)
+          </button>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 10: การแจ้งเตือน (Notifications View - FR-06)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-notifications">
+        <div class="section-header">
+          <h2 class="section-title">การแจ้งเตือนทั้งหมด</h2>
+          <span class="section-link" id="btnMarkAllNotifsRead">ทำเครื่องหมายว่าอ่านแล้ว</span>
+        </div>
+        <div id="notificationsList">
+          <!-- Dynamically populated -->
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           Screen 11: บัญชีและประกาศของฉัน (Profile & My Account View)
+           ==================================================================== -->
+      <section class="screen-view" id="screen-profile">
+        <!-- User Profile Card -->
+        <div class="profile-card">
+          <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=200&auto=format&fit=crop&q=80" 
+               alt="User Avatar" class="profile-avatar-large">
+          <h2 class="profile-name" id="profUserName">นันท์ทิชา พรหมมา</h2>
+          <p class="profile-role" id="profUserRole">สมาชิกทั่วไป (นักศึกษา)</p>
+          <div style="margin-top: 6px;">
+            <span class="badge badge-found" id="profVerifiedBadge">✓ ยืนยันตัวตนแล้ว</span>
+          </div>
+          <div style="font-size: 12px; color: var(--text-muted); margin-top: 8px;">
+            <span>📱 081-***-4567</span> • <span>✉️ nanticha.p@university.ac.th</span>
+          </div>
+        </div>
+
+        <!-- Menu Navigation List -->
+        <div class="menu-list">
+          <div class="menu-item" id="menuMyPosts">
+            <div class="menu-item-left">
+              <span class="menu-item-icon">📋</span>
+              <span>ประกาศของฉัน (2 รายการ)</span>
+            </div>
+            <span>&gt;</span>
+          </div>
+          <div class="menu-item" id="menuChats">
+            <div class="menu-item-left">
+              <span class="menu-item-icon">💬</span>
+              <span>รายการแชท</span>
+            </div>
+            <span>&gt;</span>
+          </div>
+          <div class="menu-item" id="menuNotifs">
+            <div class="menu-item-left">
+              <span class="menu-item-icon">🔔</span>
+              <span>การแจ้งเตือน</span>
+            </div>
+            <span>&gt;</span>
+          </div>
+          <div class="menu-item" id="menuPrivacy">
+            <div class="menu-item-left">
+              <span class="menu-item-icon">🔒</span>
+              <span>การตั้งค่าความเป็นส่วนตัว & ข้อมูลส่วนบุคคล</span>
+            </div>
+            <span>&gt;</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-block" id="btnToggleLoginModal">
+          🔄 จำลองสลับบัญชี / เข้าสู่ระบบด้วย OTP
+        </button>
+      </section>
+
+    </main>
+
+    <!-- Bottom Navigation Bar (5 Items as per Design.md Wireframe) -->
+    <nav class="bottom-nav">
+      <button type="button" class="nav-item active" data-screen="screen-home" id="navHome">
+        <span class="nav-icon">🏠</span>
+        <span>หน้าแรก</span>
+      </button>
+
+      <button type="button" class="nav-item" data-screen="screen-search" id="navSearch">
+        <span class="nav-icon">🔍</span>
+        <span>ค้นหา</span>
+      </button>
+
+      <button type="button" class="nav-item nav-item-create" data-screen="screen-create" id="navCreate">
+        <div class="nav-create-bubble">+</div>
+        <span style="font-size: 11px; margin-top: 2px;">แจ้งรายการ</span>
+      </button>
+
+      <button type="button" class="nav-item" data-screen="screen-chat" id="navChat">
+        <span class="nav-icon">💬</span>
+        <span>แชท</span>
+      </button>
+
+      <button type="button" class="nav-item" data-screen="screen-profile" id="navProfile">
+        <span class="nav-icon">👤</span>
+        <span>บัญชี</span>
+      </button>
+    </nav>
+
+  </div> <!-- /app-container -->
+
+  <!-- ====================================================================
+       Screen 12: เข้าสู่ระบบ / OTP Modal (Screen 12 - Wireframe)
+       ==================================================================== -->
+  <div class="modal-overlay" id="loginModal">
+    <div class="modal-window">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 16px; font-weight: 700;">เข้าสู่ระบบ / ยืนยันตัวตน</h3>
+        <button type="button" class="btn-header-back" id="btnCloseLoginModal" style="font-size: 14px;">✕</button>
+      </div>
+
+      <div class="simulation-disclaimer">
+        <span>ℹ️</span>
+        <span><strong>จำลองขั้นตอน Login:</strong> ยืนยันตัวตนด้วยรหัส OTP 5 หลัก</span>
+      </div>
+
+      <!-- Step 1: Request OTP -->
+      <div id="loginStep1">
+        <div class="form-group">
+          <label class="form-label" for="loginIdentifier">เบอร์โทรศัพท์ หรือ อีเมล</label>
+          <input type="text" class="form-control" id="loginIdentifier" placeholder="เช่น 0812345678 หรือ user@mail.com" value="0812345678">
+          <p class="form-hint">เราจะไม่เปิดเผยเบอร์โทรหรืออีเมลจริงของคุณแก่ผู้อื่น</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-block btn-lg" id="btnRequestOtp">
+          รับรหัส OTP (จำลอง)
+        </button>
+      </div>
+
+      <!-- Step 2: Enter OTP -->
+      <div id="loginStep2" style="display: none;">
+        <p style="font-size: 13px; text-align: center; color: var(--text-secondary);">
+          ระบบได้ส่งรหัส OTP ไปยัง <span id="displayOtpTarget" style="font-weight: 600;">081-***-5678</span>
+        </p>
+        <p style="font-size: 11px; text-align: center; color: var(--primary); margin-top: 2px;">
+          (รหัสทดสอบสำหรับ Prototype: <strong>12345</strong>)
+        </p>
+
+        <div class="otp-inputs-row">
+          <input type="text" maxlength="1" class="otp-box" data-idx="0" autofocus>
+          <input type="text" maxlength="1" class="otp-box" data-idx="1">
+          <input type="text" maxlength="1" class="otp-box" data-idx="2">
+          <input type="text" maxlength="1" class="otp-box" data-idx="3">
+          <input type="text" maxlength="1" class="otp-box" data-idx="4">
+        </div>
+        <div id="otpErrorFeedback" class="form-feedback text-danger" style="text-align: center; margin-bottom: 10px;"></div>
+
+        <button type="button" class="btn btn-primary btn-block btn-lg" id="btnVerifyOtp">
+          ยืนยันตัวตน (จำลอง)
+        </button>
+        <button type="button" class="btn btn-secondary btn-block" id="btnBackToLogin1" style="margin-top: 8px;">
+          เปลี่ยนเบอร์โทร / อีเมล
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/mockData.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/matching.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

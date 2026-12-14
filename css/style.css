@@ -1,0 +1,434 @@
+/**
+ * Lost & Found System - Core Styles
+ * Theme: Minimal + Nature (ขาว-ฟ้า & ธรรมชาติ)
+ * Smooth Fluid Animations & Organic Modernism
+ */
+
+@import url('https://fonts.googleapis.com/css2?family=Prompt:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+
+:root {
+  /* =========================================================================
+     Color Palette: ขาว-ฟ้า & Nature Greens (Sky & Breeze)
+     ========================================================================= */
+  --primary: #0284C7;          /* Sky Blue (ธรรมชาติของท้องฟ้า) */
+  --primary-hover: #0369A1;
+  --primary-light: #F0F9FF;    /* Sky Mist */
+  --primary-ice: #E0F2FE;      /* Soft Ice Blue */
+  --primary-sky: #38BDF8;      /* Bright Azure */
+  --primary-glow: rgba(14, 165, 233, 0.22);
+  
+  /* Nature Accents (พืชพรรณ & ความสดชื่น) */
+  --nature-mint: #10B981;      /* Fresh Mint */
+  --nature-leaf: #059669;      /* Forest Green */
+  --nature-soft: #ECFDF5;      /* Morning Dew */
+  --nature-border: #A7F3D0;
+  
+  /* Status Colors */
+  --lost-color: #E11D48;       /* Rose Petal for Lost */
+  --lost-bg: #FFF1F2;
+  --lost-border: #FECDD3;
+  
+  --found-color: #059669;      /* Nature Emerald for Found */
+  --found-bg: #ECFDF5;
+  --found-border: #A7F3D0;
+  
+  --returned-color: #6366F1;   /* Soft Lavender / Stream for Returned */
+  --returned-bg: #EEF2FF;
+  --returned-border: #C7D2FE;
+
+  --accent-amber: #D97706;
+  --accent-amber-light: #FFFBEB;
+  
+  /* Typography & Neutral Inks */
+  --text-primary: #0F172A;     /* Slate Ink */
+  --text-secondary: #475569;
+  --text-muted: #94A3B8;
+  --border-light: #E0EDF6;     /* Pure Sky Border */
+  --border-focus: #0EA5E9;
+  
+  /* Backgrounds */
+  --bg-page: #EDF4F9;          /* Airy Sky Mist Background */
+  --bg-mobile-frame: #FFFFFF;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F6FAFD;        /* Soft White-Sky */
+  --glass-bg: rgba(255, 255, 255, 0.86);
+  
+  /* Gradients */
+  --sky-gradient: linear-gradient(135deg, #0284C7 0%, #0EA5E9 60%, #38BDF8 100%);
+  --sky-nature-gradient: linear-gradient(145deg, #F0F9FF 0%, #E0F2FE 45%, #ECFDF5 100%);
+  --bubble-gradient: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%);
+  
+  /* Shadows - Soft & Diffused */
+  --shadow-xs: 0 1px 3px 0 rgba(2, 132, 199, 0.04);
+  --shadow-sm: 0 2px 8px -1px rgba(2, 132, 199, 0.06), 0 1px 3px -1px rgba(0, 0, 0, 0.03);
+  --shadow-md: 0 8px 24px -4px rgba(2, 132, 199, 0.1), 0 2px 6px -2px rgba(0, 0, 0, 0.03);
+  --shadow-lg: 0 16px 36px -6px rgba(2, 132, 199, 0.14), 0 4px 12px -3px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(14, 165, 233, 0.35);
+  
+  /* Organic Radii (Minimal curves) */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+  --radius-full: 9999px;
+  
+  /* Layout Sizing */
+  --mobile-width: 430px;
+  --header-height: 58px;
+  --bottom-nav-height: 66px;
+  
+  /* Typography */
+  --font-family: 'Prompt', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  
+  /* Animation Timing */
+  --ease-spring: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  line-height: 1.5;
+  font-size: 14px;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  overflow-x: hidden;
+  background-image: 
+    radial-gradient(at 0% 0%, rgba(224, 242, 254, 0.7) 0px, transparent 50%),
+    radial-gradient(at 100% 100%, rgba(236, 253, 245, 0.6) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+/* Outer Wrapper for Desktop & Tablet Centering */
+.app-container {
+  width: 100%;
+  max-width: var(--mobile-width);
+  min-height: 100vh;
+  background-color: var(--bg-mobile-frame);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  box-shadow: 0 25px 60px -15px rgba(2, 132, 199, 0.2);
+  transition: all 0.3s ease;
+}
+
+/* Mock Phone Status Bar (Visible on desktop frame) */
+.mobile-status-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 18px;
+  background-color: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(12px);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-light);
+  user-select: none;
+}
+
+.status-bar-icons {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+/* App Header (Glassmorphic Top Bar) */
+.app-header {
+  height: var(--header-height);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: all 0.2s ease;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.header-logo {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--primary);
+  text-decoration: none;
+  letter-spacing: -0.2px;
+}
+
+.header-logo-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--sky-gradient);
+  color: white;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+  animation: natureBreeze 6s ease-in-out infinite;
+}
+
+.btn-header-back {
+  background: var(--primary-light);
+  border: 1px solid var(--border-light);
+  font-size: 16px;
+  cursor: pointer;
+  color: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  transition: all 0.2s var(--ease-spring);
+}
+
+.btn-header-back:hover {
+  background-color: var(--primary-ice);
+  transform: translateX(-2px);
+}
+
+.header-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-icon-header {
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-light);
+  font-size: 16px;
+  cursor: pointer;
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  transition: all 0.2s var(--ease-spring);
+}
+
+.btn-icon-header:hover {
+  background-color: var(--primary-light);
+  color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.badge-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 9px;
+  height: 9px;
+  background-color: var(--lost-color);
+  border-radius: var(--radius-full);
+  border: 2px solid white;
+  animation: pulseDot 2s infinite;
+}
+
+.avatar-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  object-fit: cover;
+  border: 2px solid var(--primary-ice);
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: all 0.2s var(--ease-spring);
+}
+
+.avatar-mini:hover {
+  transform: scale(1.06);
+  border-color: var(--primary);
+}
+
+/* App Main Content Area */
+.app-content {
+  flex: 1;
+  padding-bottom: calc(var(--bottom-nav-height) + 20px);
+  overflow-y: auto;
+  position: relative;
+}
+
+/* Screen Management & Fluid Animation */
+.screen-view {
+  display: none;
+  padding: 16px 18px;
+}
+
+.screen-view.active {
+  display: block;
+  animation: screenEnter 0.35s var(--ease-spring) forwards;
+}
+
+@keyframes screenEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Glassmorphic Bottom Navigation Bar */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  max-width: var(--mobile-width);
+  height: var(--bottom-nav-height);
+  background-color: var(--glass-bg);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border-light);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  z-index: 50;
+  box-shadow: 0 -4px 20px rgba(2, 132, 199, 0.06);
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  flex: 1;
+  height: 100%;
+  background: none;
+  border: none;
+  transition: all 0.25s var(--ease-spring);
+  position: relative;
+}
+
+.nav-item .nav-icon {
+  font-size: 20px;
+  margin-bottom: 3px;
+  transition: transform 0.25s var(--ease-bounce);
+}
+
+.nav-item:hover {
+  color: var(--primary);
+}
+
+.nav-item.active {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-item.active .nav-icon {
+  transform: translateY(-2px) scale(1.12);
+}
+
+.nav-item.active::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  width: 26px;
+  height: 3px;
+  background: var(--sky-gradient);
+  border-radius: 0 0 4px 4px;
+}
+
+/* Center Floating Action Button (+ แจ้งรายการ) with Ripple Pulse */
+.nav-item-create {
+  position: relative;
+  top: -14px;
+}
+
+.nav-create-bubble {
+  width: 50px;
+  height: 50px;
+  background: var(--sky-gradient);
+  border-radius: var(--radius-full);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  box-shadow: 0 8px 20px rgba(14, 165, 233, 0.4);
+  font-size: 24px;
+  font-weight: 300;
+  border: 3px solid white;
+  transition: all 0.3s var(--ease-bounce);
+  animation: pulseRipple 3s infinite;
+}
+
+.nav-item-create:hover .nav-create-bubble {
+  transform: scale(1.12) rotate(90deg);
+  box-shadow: 0 10px 25px rgba(14, 165, 233, 0.55);
+}
+
+/* =========================================================================
+   Organic Keyframe Animations
+   ========================================================================= */
+@keyframes pulseRipple {
+  0% {
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.5);
+  }
+  70% {
+    box-shadow: 0 0 0 14px rgba(14, 165, 233, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+  }
+}
+
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.8; }
+}
+
+@keyframes natureBreeze {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-2px) rotate(2deg); }
+}
+
+@keyframes gentleFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes shimmerGlow {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
